@@ -30,6 +30,12 @@ export class UpdateUserProfileDto {
   })
   phone?: string;
 
+  @ApiPropertyOptional({ example: 'Karachi' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  city?: string;
+
   @ApiPropertyOptional({
     example: 'https://cdn.example.com/avatar.jpg',
     description: 'Image URL or compressed data-URL (base64)',

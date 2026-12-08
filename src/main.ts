@@ -9,8 +9,10 @@ import { TransformInterceptor } from './common/transform.interceptor';
 async function bootstrap() {
   // Disable default 100kb parser so large base64 attachments are accepted.
   const app = await NestFactory.create(AppModule, { bodyParser: false });
-  app.use(json({ limit: '15mb' }));
-  app.use(urlencoded({ extended: true, limit: '15mb' }));
+  // Reels store short videos as data-URLs; keep under MongoDB ~16MB doc limit.
+  app.use(json({ limit: '50mb' }));
+  app.use(urlencoded({ extended: true, limit: '50mb' }));
+
   app.enableCors();
   app.setGlobalPrefix('api');
   app.useGlobalPipes(

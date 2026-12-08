@@ -59,6 +59,9 @@ export class AgencyAccount {
   @Prop({ default: false })
   isProfileCompleted!: boolean;
 
+  @Prop({ default: false })
+  isFeatured!: boolean;
+
   @Prop({ default: true })
   isActive!: boolean;
 

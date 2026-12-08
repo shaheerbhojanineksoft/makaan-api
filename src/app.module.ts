@@ -1,9 +1,21 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AdminModule } from './admin/admin.module';
+import { AgenciesModule } from './agencies/agencies.module';
+import { AlertsModule } from './alerts/alerts.module';
 import { AuthModule } from './auth/auth.module';
 import { DB_CONNECTION } from './common/account-type';
+import { ClientQueriesModule } from './client-queries/client-queries.module';
+import { ContactModule } from './contact/contact.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { DealsModule } from './deals/deals.module';
+import { LawyersModule } from './lawyers/lawyers.module';
+import { PlotsModule } from './plots/plots.module';
 import { ProfileModule } from './profile/profile.module';
+import { PropertiesModule } from './properties/properties.module';
+import { RecommendationsModule } from './recommendations/recommendations.module';
+import { ReelsModule } from './reels/reels.module';
 import { SupportModule } from './support/support.module';
 import { UsersModule } from './users/users.module';
 
@@ -49,6 +61,22 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     ProfileModule,
     SupportModule,
+    ContactModule,
+    AdminModule,
+    AlertsModule,
+    LawyersModule,
+    AgenciesModule,
+    PropertiesModule,
+    PlotsModule,
+    RecommendationsModule,
+    ReelsModule,
+    DealsModule,
+    DashboardModule,
+    ClientQueriesModule,
   ],
 })
 export class AppModule {}
+
+
+
+

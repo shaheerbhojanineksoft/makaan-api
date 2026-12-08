@@ -1,7 +1,9 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -25,7 +27,7 @@ type AnyAccountDoc =
   | AgencyAccountDocument;
 
 @Injectable()
-export class AccountsService {
+export class AccountsService implements OnModuleInit {
   constructor(
     @InjectModel(UserAccount.name, DB_CONNECTION.user)
     private readonly userModel: Model<UserAccountDocument>,
@@ -35,7 +37,25 @@ export class AccountsService {
     private readonly agencyModel: Model<AgencyAccountDocument>,
   ) {}
 
-  async findByEmail(type: AccountType, email: string) {
+  async onModuleInit() {
+    await this.userModel
+      .updateMany(
+        { isAlert: { $exists: false } },
+        { $set: { isAlert: false } },
+      )
+      .exec();
+
+    // Existing agencies (created before this field) get featured=true once.
+    // New signups still default to false via createAgencyDefaults / schema.
+    await this.agencyModel
+      .updateMany(
+        { isFeatured: { $exists: false } },
+        { $set: { isFeatured: true } },
+      )
+      .exec();
+  }
+
+  async findByEmail(type: AccountType, email: string): Promise<AnyAccountDoc | null> {
     const normalized = email.trim().toLowerCase();
     if (type === 'user') {
       return this.userModel.findOne({ email: normalized }).exec();
@@ -46,7 +66,7 @@ export class AccountsService {
     return this.agencyModel.findOne({ email: normalized }).exec();
   }
 
-  async findById(type: AccountType, id: string) {
+  async findById(type: AccountType, id: string): Promise<AnyAccountDoc | null> {
     if (type === 'user') {
       return this.userModel.findById(id).exec();
     }
@@ -56,6 +76,14 @@ export class AccountsService {
     return this.agencyModel.findById(id).exec();
   }
 
+  async findUserByEmail(email: string): Promise<UserAccountDocument | null> {
+    return this.userModel.findOne({ email: email.trim().toLowerCase() }).exec();
+  }
+
+  async findUserById(id: string): Promise<UserAccountDocument | null> {
+    return this.userModel.findById(id).exec();
+  }
+
   createUserDefaults(email: string, fullname = '', profilePicture = '') {
     const now = new Date();
     return {
@@ -63,7 +91,10 @@ export class AccountsService {
       fullname: fullname || '',
       email: email.trim().toLowerCase(),
       phoneNumber: '',
+      city: '',
       isProfileCompleted: false,
+      isAlert: false,
+      lastTicketRaise: null,
       createdOn: now,
       modifiedOn: now,
     };
@@ -108,6 +139,7 @@ export class AccountsService {
       areasServed: [] as string[],
       services: [] as string[],
       isProfileCompleted: false,
+      isFeatured: false,
       isActive: true,
       createdOn: now,
       modifiedOn: now,
@@ -162,12 +194,40 @@ export class AccountsService {
     if (dto.name !== undefined) user.fullname = dto.name.trim();
     if (dto.email !== undefined) user.email = dto.email.trim().toLowerCase();
     if (dto.phone !== undefined) user.phoneNumber = dto.phone.trim();
+    if (dto.city !== undefined) user.city = dto.city.trim();
     if (dto.profilePicture !== undefined) {
       user.profilePicture = dto.profilePicture.trim();
     }
     if (dto.isProfileCompleted !== undefined) {
       user.isProfileCompleted = Boolean(dto.isProfileCompleted);
     }
+    user.modifiedOn = new Date();
+    await user.save();
+    return this.toSafeProfile('user', user);
+  }
+
+  async subscribeAlerts(accountId: string, type: AccountType, email?: string) {
+    if (type !== 'user') {
+      throw new ForbiddenException('Only signed-in users can subscribe to alerts');
+    }
+
+    const user = await this.userModel.findById(accountId).exec();
+    if (!user) throw new NotFoundException('User not found');
+
+    if (email !== undefined) {
+      const nextEmail = email.trim().toLowerCase();
+      if (nextEmail && nextEmail !== user.email) {
+        const clash = await this.userModel
+          .findOne({ email: nextEmail, _id: { $ne: user._id } })
+          .exec();
+        if (clash) {
+          throw new ConflictException('Email is already in use');
+        }
+        user.email = nextEmail;
+      }
+    }
+
+    user.isAlert = true;
     user.modifiedOn = new Date();
     await user.save();
     return this.toSafeProfile('user', user);

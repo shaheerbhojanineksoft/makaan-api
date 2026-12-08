@@ -34,6 +34,19 @@ export class AllExceptionsFilter implements ExceptionFilter {
           data = body.message;
         } else if (typeof body.message === 'string') {
           message = body.message;
+          if (body.data !== undefined) {
+            data = body.data;
+          } else if (
+            body.remainingMs !== undefined ||
+            body.lastTicketRaise !== undefined
+          ) {
+            data = {
+              lastTicketRaise: body.lastTicketRaise ?? null,
+              canSubmit: body.canSubmit ?? false,
+              remainingMs: body.remainingMs ?? 0,
+              cooldownHours: body.cooldownHours ?? 48,
+            };
+          }
         } else if (typeof body.error === 'string') {
           message = body.error;
         }

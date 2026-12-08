@@ -17,8 +17,17 @@ export class UserAccount {
   @Prop({ default: '' })
   phoneNumber!: string;
 
+  @Prop({ default: '' })
+  city!: string;
+
   @Prop({ default: false })
   isProfileCompleted!: boolean;
+
+  @Prop({ default: false })
+  isAlert!: boolean;
+
+  @Prop({ type: Date, default: null })
+  lastTicketRaise!: Date | null;
 
   @Prop({ required: true })
   createdOn!: Date;
