@@ -10,6 +10,7 @@ import { ClientQueriesModule } from './client-queries/client-queries.module';
 import { ContactModule } from './contact/contact.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { DealsModule } from './deals/deals.module';
+import { FavoritesModule } from './favorites/favorites.module';
 import { LawyersModule } from './lawyers/lawyers.module';
 import { PlotsModule } from './plots/plots.module';
 import { ProfileModule } from './profile/profile.module';
@@ -73,6 +74,7 @@ import { UsersModule } from './users/users.module';
     DealsModule,
     DashboardModule,
     ClientQueriesModule,
+    FavoritesModule,
   ],
 })
 export class AppModule {}
